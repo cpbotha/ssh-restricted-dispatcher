@@ -1,9 +1,16 @@
 [project]
 name = "ssh-restricted-dispatcher"
 version = "0.1.0"
-description = "Add your description here"
+description = "SSH-restricted dispatcher for containerised coding agents"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "cyclopts>=4.13.0",
 ]
+
+[project.scripts]
+ssh-restricted-dispatcher = "dispatcher:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
