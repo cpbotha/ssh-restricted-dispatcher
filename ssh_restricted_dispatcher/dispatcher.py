@@ -37,7 +37,6 @@ import shlex
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from importlib.util import find_spec
 
 from ssh_restricted_dispatcher.app_common import app
 
