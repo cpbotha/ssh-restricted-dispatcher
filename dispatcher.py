@@ -155,7 +155,12 @@ def _audit(tokens: list[str]) -> None:
         pass
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Entry point for console_scripts and uvx."""
     tokens = _resolve_tokens()
     _audit(tokens)
     app(tokens)
+
+
+if __name__ == "__main__":
+    main()
