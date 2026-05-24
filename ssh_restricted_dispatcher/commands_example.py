@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 from ssh_restricted_dispatcher.app_common import app
 
 
@@ -55,16 +58,60 @@ def tail_log(name: str, lines: int = 100) -> None:
     print("# (stub) wire to your log source")
 
 
-@app.command(name="format-json")
-def format_json(indent: int = 2) -> None:
-    """Pretty-print JSON read from stdin.
+# unlike the previous examples, this one here is being used in anger
+@app.command()
+def sendmail(to: str, subject: str, html: bool = False) -> None:
+    """Send an email via the sendmail CLI.
+
+    Reads the message body from stdin, prepends a ``Subject:`` header and
+    blank line (required by nullmailer-inject's RFC822 parser), and pipes
+    the result to ``sendmail``.
 
     Parameters
     ----------
-    indent
-        Indent width.
-    """
-    import json
+    to
+        Recipient email address.
+    subject
+        Subject line for the email (required).  Must not be empty.
+    html
+        Treat the body as HTML and set ``Content-Type: text/html;
+        charset=utf-8``.  Defaults to plain text.
 
-    data = json.load(sys.stdin)
-    print(json.dumps(data, indent=indent))
+    Examples
+    --------
+        dispatcher.py sendmail user@example.com "Hello" < message.txt
+        echo "Body text" | dispatcher.py sendmail user@example.com "Hello"
+
+        echo "<h1>Hi</h1><p>This is <b>bold</b>.</p>" \\
+            | dispatcher.py sendmail user@example.com "Hello" --html
+    """
+    if not subject.strip():
+        print("error: subject must not be empty", file=sys.stderr)
+        raise SystemExit(2)
+
+    extra_headers = f"To: {to}\n"
+    if html:
+        extra_headers += "Content-Type: text/html; charset=utf-8\n"
+
+    message = f"Subject: {subject}\n{extra_headers}\n{sys.stdin.read()}"
+
+    try:
+        result = subprocess.run(
+            ["sendmail", "-f pi@vxlabs.net", to],
+            input=message,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        print("error: sendmail binary not found on this system", file=sys.stderr)
+        raise SystemExit(2)
+
+    if result.returncode != 0:
+        print(f"error: sendmail exited with {result.returncode}", file=sys.stderr)
+        if result.stderr:
+            print(result.stderr, file=sys.stderr)
+        raise SystemExit(result.returncode)
+
+    # sendmail normally produces no output on success.
+    if result.stdout:
+        print(result.stdout)
