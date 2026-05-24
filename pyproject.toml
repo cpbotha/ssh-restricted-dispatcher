@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ssh-restricted-dispatcher = "dispatcher:main"
+ssh-restricted-dispatcher = "ssh_restricted_dispatcher.dispatcher:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -40,7 +40,7 @@ from pathlib import Path
 
 from cyclopts import App
 
-AUDIT_LOG = Path(os.environ.get("DISPATCHER_AUDIT_LOG", Path.expanduser("~/.local/logs/agent-dispatch.log")))
+AUDIT_LOG = Path(os.environ.get("DISPATCHER_AUDIT_LOG", Path("~/.local/logs/agent-dispatch.log").expanduser()))
 
 app = App(
     name="dispatcher",
