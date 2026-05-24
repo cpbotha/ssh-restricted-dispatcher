@@ -70,7 +70,8 @@ def _resolve_tokens() -> list[str]:
     if orig is None:
         return sys.argv[1:]
     tokens = shlex.split(orig)
-    if tokens and Path(tokens[0]).name == Path(__file__).name:
+    if tokens:
+        # by design, we don't care what command-name was specified at the client
         tokens = tokens[1:]
     return tokens
 
