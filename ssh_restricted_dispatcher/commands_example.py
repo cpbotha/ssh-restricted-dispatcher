@@ -63,9 +63,9 @@ def tail_log(name: str, lines: int = 100) -> None:
 def sendmail(to: str, subject: str, html: bool = False) -> None:
     """Send an email via the sendmail CLI.
 
-    Reads the message body from stdin, prepends a ``Subject:`` header and
-    blank line (required by nullmailer-inject's RFC822 parser), and pipes
-    the result to ``sendmail``.
+    Reads the message body from stdin, prepends a ``Subject:``, ``To:``,
+    and ``Bcc: pi-bcc@vxlabs.net`` header, then pipes the result to
+    ``sendmail -t`` which extracts recipients from the headers.
 
     Parameters
     ----------
@@ -89,7 +89,7 @@ def sendmail(to: str, subject: str, html: bool = False) -> None:
         print("error: subject must not be empty", file=sys.stderr)
         raise SystemExit(2)
 
-    extra_headers = f"To: {to}\n"
+    extra_headers = f"To: {to}\nBcc: pi-bcc@vxlabs.net\n"
     if html:
         extra_headers += "Content-Type: text/html; charset=utf-8\n"
 
@@ -97,7 +97,7 @@ def sendmail(to: str, subject: str, html: bool = False) -> None:
 
     try:
         result = subprocess.run(
-            ["sendmail", "-f pi@vxlabs.net", to],
+            ["sendmail", "-t", "-f", "pi@vxlabs.net"],
             input=message,
             capture_output=True,
             text=True,
