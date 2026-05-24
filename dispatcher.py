@@ -106,6 +106,21 @@ def tail_log(name: str, lines: int = 100) -> None:
     print("# (stub) wire to your log source")
 
 
+@app.command(name="format-json")
+def format_json(indent: int = 2) -> None:
+    """Pretty-print JSON read from stdin.
+
+    Parameters
+    ----------
+    indent
+        Indent width.
+    """
+    import json
+
+    data = json.load(sys.stdin)
+    print(json.dumps(data, indent=indent))
+
+
 # ---- ssh-aware entrypoint -----------------------------------------------
 
 
