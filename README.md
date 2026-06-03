@@ -64,3 +64,24 @@ services:
 ```
 
 See [this page](https://commandlinux.com/qa/host-docker-internal/).
+
+### SSH argument quoting
+
+SSH does not preserve argument boundaries when executing a remote command. When you run:
+
+```shell
+ssh host dispatcher sendmail user@example.com "subject with spaces"
+```
+
+SSH concatenates all arguments into a single string, sends it to the remote host, where the login shell re-tokenises it, effectively stripping your carefully placed quotes and splitting `"subject with spaces"` into three separate arguments.
+
+This is a fundamental limitation of the SSH protocol (it transmits a single string, not an argument array) and is [not going to be fixed upstream](https://github.com/openssh/openssh-portable/pull/402).
+
+`dispatch_shim.sh` works around this by pre-escaping each argument with `printf '%q'` before passing them to SSH. The remote dispatcher's `shlex.split()` understands bash-style escaping, so argument boundaries are correctly reconstructed. This is transparent to the caller:
+
+```shell
+# Just works, even with spaces and special characters
+cat email.html | ./dispatch_shim.sh sendmail user@example.com "My Subject 🎉" --html
+```
+
+For a more detailed write-up of the problem, see [How to stop SSH mangling spaces in command-line args](https://wejn.org/2023/07/how-to-stop-ssh-mangling-spaces-in-command-line-args/).
