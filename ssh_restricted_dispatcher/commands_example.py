@@ -1,3 +1,4 @@
+import base64
 import subprocess
 import sys
 
@@ -58,6 +59,20 @@ def tail_log(name: str, lines: int = 100) -> None:
     print("# (stub) wire to your log source")
 
 
+def _encode_subject(subject: str) -> str:
+    """RFC 2047 encode the subject if it contains non-ASCII characters.
+
+    Email headers are 7-bit ASCII per RFC 2822.  Non-ASCII bytes must be
+    wrapped in ``=?charset?encoding?encoded_text?=``.  We use UTF-8 + Base64.
+    """
+    try:
+        _ = subject.encode("ascii")
+        return subject
+    except UnicodeEncodeError:
+        encoded = base64.b64encode(subject.encode("utf-8")).decode("ascii")
+        return f"=?UTF-8?B?{encoded}?="
+
+
 # unlike the previous examples, this one here is being used in anger
 @app.command()
 def sendmail(to: str, subject: str, html: bool = False) -> None:
@@ -93,7 +108,8 @@ def sendmail(to: str, subject: str, html: bool = False) -> None:
     if html:
         extra_headers += "Content-Type: text/html; charset=utf-8\n"
 
-    message = f"Subject: {subject}\n{extra_headers}\n{sys.stdin.read()}"
+    encoded_subject = _encode_subject(subject)
+    message = f"Subject: {encoded_subject}\n{extra_headers}\n{sys.stdin.read()}"
 
     try:
         result = subprocess.run(
